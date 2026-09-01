@@ -1,0 +1,21 @@
+{
+  "name": "Kaixiang",
+  "short_name": "Kaixiang",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#c9d1b7",
+  "theme_color": "#c9d1b7",
+  "icons": [
+    {
+      "src": "/kaixiang-west-lake-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/kaixiang-west-lake-icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
