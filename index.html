@@ -1,68 +1,27 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Kaixiang Zhang</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Irish+Grover&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="src/styles.css" />
-    <link rel="icon" href="assets/img/kirby.png" type="image/png" />
-    <link rel="preload" as="image" href="assets/img/west-lake.png" />
-    <link rel="preload" as="image" href="assets/img/name.png" />
-    <link rel="preload" as="image" href="assets/img/baoshu.png" />
-    <link rel="preload" as="image" href="assets/img/hehua.png" />
-    <link rel="preload" as="image" href="assets/img/ting.png" />
-    <link rel="preload" as="image" href="assets/img/santan.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#c9d1b7" />
+    <meta name="description" content="Sean Zhang — West Lake to Cayuga Lake to the Bay. Cornell CS + Math; recommendation systems." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Sean Zhang · West Lake" />
+    <meta property="og:description" content="Enter West Lake and explore four places." />
+    <meta property="og:image" content="https://www.seanzhangkx.com/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="An illustrated West Lake map for Sean Zhang" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Sean Zhang · West Lake" />
+    <meta name="twitter:description" content="Enter West Lake and explore four places." />
+    <meta name="twitter:image" content="https://www.seanzhangkx.com/og.png" />
+    <link rel="canonical" href="https://www.seanzhangkx.com/" />
+    <link rel="icon" type="image/png" href="/lake-icon.png" />
+    <title>Sean Zhang · West Lake</title>
   </head>
   <body>
-    <div id="app">
-      <div id="lake-container">
-        <img id="lake" src="assets/img/west-lake.png" alt="West Lake" />
-
-        <!-- Map markers overlayed on the lake (full-size buttons) -->
-        <button
-          class="marker marker-baoshu"
-          type="button"
-          aria-label="保俶塔"
-          data-page="Bio"
-        ></button>
-        <button
-          class="marker marker-hehua"
-          type="button"
-          aria-label="曲院风荷"
-          data-page="Research"
-        ></button>
-        <button
-          class="marker marker-ting"
-          type="button"
-          aria-label="集贤亭"
-          data-page="Fun"
-        ></button>
-        <button
-          class="marker marker-santan"
-          type="button"
-          aria-label="三潭印月"
-          data-page="Projects"
-        ></button>
-      </div>
-
-      <!-- Landing: name + start button -->
-      <div id="landingUI">
-        <img id="landingName" src="assets/img/name.png" alt="Kaixiang Zhang" />
-        <button id="startBtn" type="button">Enter</button>
-      </div>
-
-      <!-- Map view: header (shown after Start) -->
-      <header id="header">
-        <img id="headerName" src="assets/img/name.png" alt="Kaixiang Zhang" />
-      </header>
-
-    </div>
-    <script src="src/main.js" defer></script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -3,107 +3,66 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>
-      A Similarity Measure for Comparing Conversational Dynamics · Kaixiang
-      Zhang
-    </title>
+    <meta name="description" content="A Similarity Measure for Comparing Conversational Dynamics — EMNLP 2025 Findings." />
+    <link rel="canonical" href="https://www.seanzhangkx.com/assets/content/research/condyns.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="A Similarity Measure for Comparing Conversational Dynamics" />
+    <meta property="og:image" content="https://www.seanzhangkx.com/assets/img/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>A Similarity Measure for Comparing Conversational Dynamics · Kaixiang Zhang</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Irish+Grover&family=Gelasio&display=swap"
-      rel="stylesheet"
-    />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600&amp;display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../../../src/styles.css" />
     <link rel="icon" href="../../img/kirby.png" type="image/png" />
-    <link rel="preload" as="image" href="../../img/name.png" />
   </head>
-  <body class="paper-page">
-    <div id="app">
-      <header id="header" class="is-visible">
-        <img id="headerName" src="../../img/name.png" alt="Kaixiang Zhang" />
-      </header>
+  <body class="neo-inner-page">
+    <nav class="neo-inner-nav" aria-label="Primary navigation">
+      <a class="neo-inner-home" href="../../../index.html">SEAN ZHANG</a>
+      <a class="neo-inner-back" href="../research.html">Research archive ↗</a>
+    </nav>
 
-      <div id="paper-content">
-        <header class="paper-header">
-          <h2 class="paper-title">
-            <b>A Similarity Measure for Comparing Conversational Dynamics</b>
-          </h2>
-          <p class="paper-meta">EMNLP 2025 (Findings)</p>
-          <p class="paper-authors">
-            <a
-              href="https://www.linkedin.com/in/dave-sang-min-jung-54275417a/"
-              class="paper-author"
-              >Sang Min Jung<sup>†</sup></a
-            >,
-            <a href="../bio.html" class="paper-author"
-              >Kaixiang Zhang<sup>†</sup></a
-            >,
-            <a
-              href="https://www.cs.cornell.edu/~cristian/"
-              class="paper-author"
-              >Cristian Danescu-Niculescu-Mizil</a
-            >
-          </p>
-          <p class="paper-links">
-            <a
-              href="https://aclanthology.org/2025.findings-emnlp.1327/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Paper</a
-            >
-            ·
-            <a
-              href="https://www.cs.cornell.edu/~cristian//pdfs/comparing_conversational_dynamics_poster.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Poster</a
-            >
-            ·
-            <a
-              href="https://drive.google.com/file/d/1zbg4SplXEkJnfuyLJSu2c3OBpso859-Q/view?usp=sharing"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Video</a
-            >
-          </p>
-        </header>
-
-        <section class="abstract">
-          <h3>Abstract</h3>
-          <p>
-            The quality of a conversation goes beyond the individual quality of
-            each reply, and instead emerges from how these combine into
-            interactional patterns that give the conversation its distinctive
-            overall "shape". However, there is no robust automated method for
-            comparing conversations in terms of their overall interactional
-            dynamics. Such methods could enhance the analysis of conversational
-            data and help evaluate conversational agents more holistically.
-          </p>
-          <p>
-            In this work, we introduce a similarity measure for comparing
-            conversations with respect to their dynamics. We design a validation
-            framework for testing the robustness of the metric in capturing
-            differences in conversation dynamics and for assessing its
-            sensitivity to the topic of the conversations. Finally, to
-            illustrate the measure's utility, we use it to analyze
-            conversational dynamics in a large online community, bringing new
-            insights into the role of situational power in conversations.
-          </p>
-        </section>
+    <main class="neo-inner-main">
+      <p class="neo-inner-kicker">EMNLP 2025 · FINDINGS</p>
+      <h1 class="neo-inner-title">A Similarity Measure for Comparing Conversational Dynamics</h1>
+      <p class="neo-inner-lead neo-paper-byline">
+        <a href="https://www.linkedin.com/in/dave-sang-min-jung-54275417a/" target="_blank" rel="noopener noreferrer">Sang Min Jung<sup>†</sup></a>,
+        <strong>Kaixiang Zhang<sup>†</sup></strong>,
+        <a href="https://www.cs.cornell.edu/~cristian/" target="_blank" rel="noopener noreferrer">Cristian Danescu-Niculescu-Mizil</a>
+      </p>
+      <div class="neo-paper-actions">
+        <a href="https://aclanthology.org/2025.findings-emnlp.1327/" target="_blank" rel="noopener noreferrer">Paper ↗</a>
+        <a href="https://www.cs.cornell.edu/~cristian//pdfs/comparing_conversational_dynamics_poster.pdf" target="_blank" rel="noopener noreferrer">Poster ↗</a>
+        <a href="https://drive.google.com/file/d/1zbg4SplXEkJnfuyLJSu2c3OBpso859-Q/view?usp=sharing" target="_blank" rel="noopener noreferrer">Video ↗</a>
       </div>
 
-      <div class="return-container">
-        <a href="../research.html" class="return-btn">Back to Research</a>
-      </div>
-    </div>
+      <article class="neo-article">
+        <p class="neo-paper-idea">A conversation is more than a sequence of good or bad replies. It has an overall shape.</p>
+        <h2>Abstract</h2>
+        <p>
+          The quality of a conversation goes beyond the individual quality of
+          each reply, and instead emerges from how these combine into
+          interactional patterns that give the conversation its distinctive
+          overall “shape.” However, there is no robust automated method for
+          comparing conversations in terms of their overall interactional
+          dynamics. Such methods could enhance the analysis of conversational
+          data and help evaluate conversational agents more holistically.
+        </p>
+        <p>
+          In this work, we introduce a similarity measure for comparing
+          conversations with respect to their dynamics. We design a validation
+          framework for testing the robustness of the metric in capturing
+          differences in conversation dynamics and for assessing its sensitivity
+          to topic. We then use it to examine the role of situational power in a
+          large online community.
+        </p>
+        <p class="neo-inner-note">† Co-first authorship.</p>
+      </article>
+    </main>
 
-    <footer class="site-footer">
-      <span>&copy; <span id="year-condyns"></span> Kaixiang (Sean) Zhang 张垲翔. † indicates co-first authorship.</span>
+    <footer class="neo-inner-footer">
+      <a href="../research.html">← Back to research</a>
+      <span>Kaixiang (Sean) Zhang · 张垲翔</span>
     </footer>
-
-    <script>
-      document.getElementById("year-condyns").textContent =
-        new Date().getFullYear();
-    </script>
   </body>
 </html>

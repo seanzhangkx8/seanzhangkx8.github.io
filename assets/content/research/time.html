@@ -3,98 +3,61 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>
-      Time is On My Side: Dynamics of Talk-Time Sharing in Video-chat
-      Conversations · Kaixiang Zhang
-    </title>
+    <meta name="description" content="Time is On My Side: Dynamics of Talk-Time Sharing in Video-chat Conversations — CSCW 2025." />
+    <link rel="canonical" href="https://www.seanzhangkx.com/assets/content/research/time.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Time is On My Side: Dynamics of Talk-Time Sharing in Video-chat Conversations" />
+    <meta property="og:image" content="https://www.seanzhangkx.com/assets/img/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>Time is On My Side · Kaixiang Zhang</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Irish+Grover&family=Gelasio&display=swap"
-      rel="stylesheet"
-    />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600&amp;display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../../../src/styles.css" />
     <link rel="icon" href="../../img/kirby.png" type="image/png" />
-    <link rel="preload" as="image" href="../../img/name.png" />
   </head>
-  <body class="paper-page">
-    <div id="app">
-      <header id="header" class="is-visible">
-        <img id="headerName" src="../../img/name.png" alt="Kaixiang Zhang" />
-      </header>
+  <body class="neo-inner-page">
+    <nav class="neo-inner-nav" aria-label="Primary navigation">
+      <a class="neo-inner-home" href="../../../index.html">SEAN ZHANG</a>
+      <a class="neo-inner-back" href="../research.html">Research archive ↗</a>
+    </nav>
 
-      <div id="paper-content">
-        <header class="paper-header">
-          <h2 class="paper-title" style="font-size:1.1rem; font-weight: bold;">
-            <b>Time is On My Side: Dynamics of Talk-Time Sharing in Video-chat
-            Conversations</b>
-          </h2>
-          <p class="paper-meta">CSCW 2025</p>
-          <p class="paper-authors">
-            <a href="../bio.html" class="paper-author">Kaixiang Zhang</a>,
-            <a href="https://tisjune.github.io/" class="paper-author"
-              >Justine Zhang</a
-            >,
-            <a
-              href="https://www.cs.cornell.edu/~cristian/"
-              class="paper-author"
-              >Cristian Danescu-Niculescu-Mizil</a
-            >
-          </p>
-          <p class="paper-links">
-            <a
-              href="https://doi.org/10.1145/3757511"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Paper</a
-            >
-          </p>
-        </header>
-
-        <section class="abstract">
-          <h3>Abstract</h3>
-          <p>
-            An intrinsic aspect of every conversation is the way talk-time is
-            shared between multiple speakers. Conversations can be balanced,
-            with each speaker claiming a similar amount of talk-time, or
-            imbalanced when one talks disproportionately. Such overall
-            distributions are the consequence of continuous negotiations between
-            the speakers throughout the conversation: who should be talking at
-            every point in time, and for how long?
-          </p>
-          <p>
-            In this work we introduce a computational framework for quantifying
-            both the conversation-level distribution of talk-time between
-            speakers, as well as the lower-level dynamics that lead to it. We
-            derive a typology of talk-time sharing dynamics structured by
-            several intuitive axes of variation. By applying this framework to a
-            large dataset of video-chats between strangers, we confirm that,
-            perhaps unsurprisingly, different conversation-level distributions
-            of talk-time are perceived differently by speakers, with balanced
-            conversations being preferred over imbalanced ones, especially by
-            those who end up talking less. Then we reveal that—even when they
-            lead to the same level of overall balance—different types of
-            talk-time sharing dynamics are perceived differently by the
-            participants, highlighting the relevance of our newly introduced
-            typology. Finally, we discuss how our framework offers new tools to
-            designers of computer-mediated communication platforms, for both
-            human-human and human-AI communication.
-          </p>
-        </section>
+    <main class="neo-inner-main">
+      <p class="neo-inner-kicker">CSCW 2025</p>
+      <h1 class="neo-inner-title">Time is On My Side: Dynamics of Talk-Time Sharing in Video-chat Conversations</h1>
+      <p class="neo-inner-lead neo-paper-byline">
+        <strong>Kaixiang Zhang</strong>,
+        <a href="https://tisjune.github.io/" target="_blank" rel="noopener noreferrer">Justine Zhang</a>,
+        <a href="https://www.cs.cornell.edu/~cristian/" target="_blank" rel="noopener noreferrer">Cristian Danescu-Niculescu-Mizil</a>
+      </p>
+      <div class="neo-paper-actions">
+        <a href="https://doi.org/10.1145/3757511" target="_blank" rel="noopener noreferrer">Paper ↗</a>
       </div>
 
-      <div class="return-container">
-        <a href="../research.html" class="return-btn">Back to Research</a>
-      </div>
-    </div>
+      <article class="neo-article">
+        <p class="neo-paper-idea">Two conversations can be equally balanced and still feel completely different.</p>
+        <h2>Abstract</h2>
+        <p>
+          An intrinsic aspect of every conversation is the way talk-time is
+          shared between multiple speakers. Conversations can be balanced, with
+          each speaker claiming a similar amount of talk-time, or imbalanced
+          when one talks disproportionately. Such overall distributions are the
+          consequence of continuous negotiations between the speakers: who
+          should be talking at every point in time, and for how long?
+        </p>
+        <p>
+          We introduce a computational framework for quantifying both the
+          conversation-level distribution of talk-time and the lower-level
+          dynamics that lead to it. We derive a typology of talk-time sharing
+          dynamics and show that—even when they lead to the same overall
+          balance—different dynamics are perceived differently by participants.
+        </p>
+      </article>
+    </main>
 
-    <footer class="site-footer">
-      <span>&copy; <span id="year-time"></span> Kaixiang (Sean) Zhang 张垲翔.</span>
+    <footer class="neo-inner-footer">
+      <a href="../research.html">← Back to research</a>
+      <span>Kaixiang (Sean) Zhang · 张垲翔</span>
     </footer>
-
-    <script>
-      document.getElementById("year-time").textContent =
-        new Date().getFullYear();
-    </script>
   </body>
 </html>

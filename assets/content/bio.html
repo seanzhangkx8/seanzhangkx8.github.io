@@ -3,57 +3,64 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Bio · Kaixiang Zhang</title>
+    <meta name="description" content="About Kaixiang (Sean) Zhang — from Hangzhou to Cornell." />
+    <link rel="canonical" href="https://www.seanzhangkx.com/assets/content/bio.html" />
+    <title>Story · Kaixiang (Sean) Zhang</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Irish+Grover&display=swap"
-      rel="stylesheet"
-    />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600&amp;display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../../src/styles.css" />
     <link rel="icon" href="../img/kirby.png" type="image/png" />
-    <link rel="preload" as="image" href="../img/west-lake.png" />
-    <link rel="preload" as="image" href="../img/name.png" />
   </head>
-  <body class="map-active bio-page">
-    <div id="app">
-      <div id="lake-container">
-        <img id="lake" src="../img/west-lake.png" alt="West Lake" />
+  <body class="neo-inner-page">
+    <nav class="neo-inner-nav" aria-label="Primary navigation">
+      <a class="neo-inner-home" href="../../index.html">SEAN ZHANG</a>
+      <a class="neo-inner-back" href="../../index.html#story">Back to story ↗</a>
+    </nav>
 
-        <div id="bio-content">
+    <main class="neo-inner-main">
+      <p class="neo-inner-kicker">01 · STORY / 两湖之间</p>
+      <h1 class="neo-inner-title">From Hangzhou,<br />through Ithaca.</h1>
+      <p class="neo-inner-lead">
+        I am Kaixiang—Sean to most people. I am an engineer who cares about
+        intelligent systems, human behavior, and the product details between them.
+      </p>
+
+      <div class="neo-inner-grid">
+        <figure class="neo-inner-figure">
+          <img src="../img/archive/hangzhou.jpg" alt="West Lake under large summer clouds, photographed by Sean" width="1800" height="1350" />
+        </figure>
+
+        <article class="neo-inner-card">
+          <h2>Two lakes.</h2>
           <p>
-            I am a second-year
-            <a href="https://www.cs.cornell.edu/ms">M.S. student</a> in Computer
-            Science at Cornell University. My research focuses on Natural
-            Language Processing and Computational Social Science, particularly
-            on studying and modeling conversational behaviors and social
-            interactions. I am fortunate to be advised by
-            <a href="https://www.cs.cornell.edu/~cristian/"
-              >Prof. Cristian Danescu-Niculescu-Mizil</a
-            >
-            (CS Major) and
-            <a href="https://www.cs.cornell.edu/home/llee/"
-              >Prof. Lillian Lee</a
-            >
-            (INFO SCI Minor) for my current MS study.
+            I am from Hangzhou, where the city opens toward West Lake. Cornell
+            added another landscape: Cayuga Lake, steep gorges, and long winters.
           </p>
           <p>
-            &gt; Master of Science in Computer Science @
-            <span class="bio-accent">Cornell University</span>
-            <br />
-            &gt; Undergraduate in Computer Science &and; Mathematics @
-            <span class="bio-accent">Cornell University</span>
+            I completed a B.S. in Computer Science and Mathematics and an M.S.
+            in Computer Science at Cornell University. My earlier research
+            studied conversational behavior and social interaction.
+          </p>
+          <p>
+            I no longer work in academia, but the habit of watching how people
+            share attention and make sense together still shapes how I build.
           </p>
 
-          <div class="return-container">
-            <a href="../../index.html" class="return-btn">Return</a>
-          </div>
-        </div>
+          <h3>Coordinates</h3>
+          <ul class="neo-facts">
+            <li><span>ROOTS</span><strong>Hangzhou, China</strong></li>
+            <li><span>EDUCATION</span><strong>Cornell University</strong></li>
+            <li><span>FIELDS</span><strong>CS + Mathematics</strong></li>
+            <li><span>EARLIER WORK</span><strong>Conversations + NLP</strong></li>
+          </ul>
+        </article>
       </div>
+    </main>
 
-      <header id="header" class="is-visible">
-        <img id="headerName" src="../img/name.png" alt="Kaixiang Zhang" />
-      </header>
-    </div>
+    <footer class="neo-inner-footer">
+      <span>Kaixiang (Sean) Zhang · 张垲翔</span>
+      <a href="https://github.com/seanzhangkx8/seanzhangkx8" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </footer>
   </body>
 </html>
