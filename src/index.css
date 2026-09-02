@@ -64,15 +64,17 @@ button {
   z-index: 30;
   top: 0;
   left: 0;
-  display: flex;
+  display: grid;
   width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
+  gap: clamp(0.55rem, 2vw, 1.5rem);
   padding: 1.7rem clamp(1.25rem, 3vw, 3rem);
   pointer-events: none;
 }
 
-.topbar p {
+.topbar__name,
+.topbar__location {
   margin: 0;
   color: rgba(23, 51, 45, 0.58);
   font-size: 0.55rem;
@@ -82,11 +84,83 @@ button {
 
 .topbar__name,
 .topbar__location {
+  min-width: 0;
   white-space: nowrap;
 }
 
+.topbar__name {
+  justify-self: start;
+}
+
 .topbar__location {
+  justify-self: end;
   text-align: right;
+}
+
+.language-switch {
+  --language-segment: 2.15rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, var(--language-segment));
+  justify-self: center;
+  padding: 0.14rem;
+  isolation: isolate;
+  border: 1px solid rgba(160, 138, 72, 0.48);
+  border-radius: 999px;
+  background: rgba(232, 229, 215, 0.82);
+  box-shadow: 0 0.08rem 0.28rem rgba(23, 51, 45, 0.08);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  pointer-events: auto;
+}
+
+.language-switch__indicator {
+  position: absolute;
+  z-index: 0;
+  top: 0.14rem;
+  bottom: 0.14rem;
+  left: 0.14rem;
+  width: var(--language-segment);
+  border-radius: 999px;
+  background: #294b40;
+  transform: translateX(0);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.language-switch[data-language="en"] .language-switch__indicator {
+  transform: translateX(100%);
+}
+
+.language-switch button {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: var(--language-segment);
+  min-height: 1.88rem;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  outline: 0;
+  background: transparent;
+  color: #294b40;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  transition: color 180ms ease;
+}
+
+.language-switch button[aria-pressed="true"] {
+  color: #f5f1dc;
+}
+
+.language-switch button:hover:not([aria-pressed="true"]) {
+  color: #a74636;
+}
+
+.language-switch button:focus-visible {
+  outline: 2px solid #a74636;
+  outline-offset: 3px;
 }
 
 .site-footer {
@@ -1005,6 +1079,15 @@ button {
   border-top: 1px solid rgba(23, 51, 45, 0.22);
 }
 
+.poem-reading.is-bilingual {
+  max-height: calc(100svh - 9rem);
+  padding-right: 0.65rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: rgba(160, 138, 72, 0.46) transparent;
+  scrollbar-width: thin;
+}
+
 .poem-reading__topline {
   display: flex;
   align-items: baseline;
@@ -1014,7 +1097,7 @@ button {
 }
 
 .poem-reading__topline p,
-.poem-reading__topline span {
+.poem-reading__topline > span {
   margin: 0;
   color: rgba(23, 51, 45, 0.5);
   font-size: 0.53rem;
@@ -1022,7 +1105,7 @@ button {
   letter-spacing: 0.18em;
 }
 
-.poem-reading__topline span {
+.poem-reading__topline > span {
   font-family: var(--font-song);
   font-size: 0.67rem;
   font-weight: 400;
@@ -1045,6 +1128,15 @@ button {
 }
 
 .poem-reading__line {
+  display: grid;
+  gap: 0.06rem;
+}
+
+.poem-reading__verses.is-bilingual {
+  gap: 0.58rem;
+}
+
+.poem-reading__original {
   margin: 0;
   color: rgba(23, 51, 45, 0.72);
   font-family: var(--font-song);
@@ -1052,6 +1144,17 @@ button {
   font-weight: 400;
   letter-spacing: 0.055em;
   line-height: 1.72;
+}
+
+.poem-reading__meaning {
+  max-width: 29rem;
+  margin: 0;
+  color: rgba(23, 51, 45, 0.54);
+  font-family: var(--font-sans);
+  font-size: clamp(0.65rem, 0.82vw, 0.75rem);
+  font-weight: 400;
+  letter-spacing: 0.015em;
+  line-height: 1.48;
 }
 
 .place-detail {
@@ -1189,13 +1292,13 @@ button {
   }
 
   .topbar {
-    align-items: flex-start;
+    align-items: center;
     gap: 1rem;
     padding: 1.25rem;
   }
 
   .topbar__location {
-    max-width: 66%;
+    max-width: 100%;
     font-size: 0.48rem;
     letter-spacing: 0.12em;
     line-height: 1.55;
@@ -1249,6 +1352,29 @@ button {
 
   .poem-reading__verses {
     margin-top: 0.8rem;
+  }
+
+  .poem-reading.is-bilingual {
+    max-height: none;
+    padding-right: 0;
+    overflow: visible;
+    overscroll-behavior: auto;
+  }
+}
+
+@media (max-width: 620px) {
+  .topbar {
+    gap: 0.45rem;
+  }
+
+  .topbar__coordinates {
+    display: none;
+  }
+
+  .topbar__location {
+    font-size: 0.44rem;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
   }
 }
 
@@ -1307,13 +1433,51 @@ button {
     margin-top: 0.65rem;
   }
 
-  .poem-reading__line {
+  .poem-reading__verses.is-bilingual {
+    gap: 0.12rem;
+  }
+
+  .poem-reading.is-bilingual {
+    max-height: 100%;
+    padding-right: 0.65rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .poem-reading__original {
     font-size: 0.78rem;
     line-height: 1.5;
+  }
+
+  .poem-reading__meaning {
+    font-size: 0.64rem;
   }
 }
 
 @media (max-width: 380px) {
+  .topbar {
+    gap: 0.25rem;
+  }
+
+  .topbar__name {
+    font-size: 0.47rem;
+    letter-spacing: 0.1em;
+  }
+
+  .topbar__location {
+    font-size: 0.4rem;
+    letter-spacing: 0.045em;
+  }
+
+  .language-switch {
+    --language-segment: 1.85rem;
+  }
+
+  .language-switch button {
+    min-height: 1.72rem;
+    font-size: 0.56rem;
+  }
+
   .landmark-art--about {
     width: 20%;
   }

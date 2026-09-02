@@ -3,16 +3,22 @@ import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "motion/
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import lakeImage from "../assets/img/west-lake.png";
-import { WEST_LAKE_POEMS, type WestLakePoem } from "./data/westLakePoems";
+import { WEST_LAKE_POEMS } from "./data/westLakePoems";
+import { WEST_LAKE_POEM_MEANINGS_EN } from "./data/westLakePoemMeanings";
+import {
+  LANGUAGE_STORAGE_KEY,
+  PLACE_COPY,
+  UI_COPY,
+  type Language,
+  type PlaceCopy,
+  type PlaceId,
+} from "./localization";
 
 type Point = { x: number; y: number };
 
 type Place = {
-  id: "about" | "work" | "archive" | "contact";
-  landmark: string;
+  id: PlaceId;
   eyebrow: string;
-  title: string;
-  text: string;
   marker: Point;
   arrival: Point;
   image?: string;
@@ -21,13 +27,12 @@ type Place = {
   links: Array<{ label: string; href: string }>;
 };
 
+type LocalizedPlace = Place & PlaceCopy;
+
 const places: Place[] = [
   {
     id: "about",
-    landmark: "保俶塔",
     eyebrow: "ABOUT",
-    title: "西湖到 Cayuga Lake，再到 Bay",
-    text: "Cornell CS + Math；现在做推荐算法。",
     marker: { x: 56, y: 7 },
     arrival: { x: 57, y: 15 },
     mask: "/landmarks/baoshu.png",
@@ -36,10 +41,7 @@ const places: Place[] = [
   },
   {
     id: "work",
-    landmark: "曲院风荷",
     eyebrow: "WORK",
-    title: "好项目",
-    text: "",
     marker: { x: 33, y: 35 },
     arrival: { x: 39, y: 43 },
     image: "/landmarks/hehua-v2.png",
@@ -52,10 +54,7 @@ const places: Place[] = [
   },
   {
     id: "archive",
-    landmark: "三潭印月",
     eyebrow: "ARCHIVE",
-    title: "研究存档",
-    text: "两篇关于对话节奏与结构的研究。",
     marker: { x: 56, y: 66 },
     arrival: { x: 63, y: 72 },
     image: "/landmarks/santan-v2.png",
@@ -68,10 +67,7 @@ const places: Place[] = [
   },
   {
     id: "contact",
-    landmark: "集贤亭",
     eyebrow: "CONTACT",
-    title: "湖边见",
-    text: "",
     marker: { x: 88, y: 26 },
     arrival: { x: 80, y: 35 },
     image: "/landmarks/ting-v2.png",
@@ -89,7 +85,8 @@ const MASK_SIZE = 256;
 const ROUTE_GRID_SIZE = 64;
 const FISH_WATER_MARGIN = 3.6;
 type ArrivalEvent = { id: Place["id"]; sequence: number };
-type PoemReading = { poem: WestLakePoem; sequence: number };
+type WestLakePoemItem = (typeof WEST_LAKE_POEMS)[number];
+type PoemReading = { poem: WestLakePoemItem; sequence: number };
 type Fish = {
   id: number;
   path: [Point, Point, Point];
@@ -98,6 +95,15 @@ type Fish = {
   scale: number;
   tone: 0 | 1 | 2;
 };
+
+function readStoredLanguage(): Language {
+  if (typeof window === "undefined") return "zh";
+  try {
+    return window.localStorage.getItem(LANGUAGE_STORAGE_KEY) === "en" ? "en" : "zh";
+  } catch {
+    return "zh";
+  }
+}
 
 function maskPixelIsWater(mask: ImageData, x: number, y: number) {
   if (x < 0 || y < 0 || x > MASK_SIZE - 1 || y > MASK_SIZE - 1) return false;
@@ -439,8 +445,10 @@ function PlaceHotspot({
   onHover,
   onNavigate,
   disabled,
+  separator,
+  visitedSuffix,
 }: {
-  place: Place;
+  place: LocalizedPlace;
   index: number;
   active: boolean;
   visited: boolean;
@@ -449,6 +457,8 @@ function PlaceHotspot({
   onHover: (id: Place["id"] | null) => void;
   onNavigate: (nextIndex: number) => void;
   disabled: boolean;
+  separator: string;
+  visitedSuffix: string;
 }) {
   return (
     <button
@@ -457,7 +467,7 @@ function PlaceHotspot({
       disabled={disabled}
       className={`place-hotspot place-hotspot--${place.labelSide ?? "right"} ${active ? "is-active" : ""} ${visited ? "is-visited" : ""}`}
       style={{ left: `${place.marker.x}%`, top: `${place.marker.y}%` }}
-      aria-label={`${place.landmark}，${place.eyebrow}${visited ? "，已到访" : ""}`}
+      aria-label={`${place.landmark}${separator}${place.eyebrow}${visited ? visitedSuffix : ""}`}
       onClick={(event) => {
         event.stopPropagation();
         onOpen();
@@ -474,7 +484,7 @@ function PlaceHotspot({
     >
       <span className="place-hotspot__ring" />
       <span className="place-hotspot__dot" />
-      <span className="place-hotspot__label">{place.landmark}</span>
+      <span className="place-hotspot__label">{place.mapLandmark}</span>
     </button>
   );
 }
@@ -500,7 +510,19 @@ function Welcome({ onEnter, buttonRef }: { onEnter: () => void; buttonRef: React
   );
 }
 
-function PlaceDetail({ place, closeRef, onClose }: { place: Place; closeRef: React.RefObject<HTMLButtonElement | null>; onClose: () => void }) {
+function PlaceDetail({
+  place,
+  language,
+  closeRef,
+  onClose,
+}: {
+  place: LocalizedPlace;
+  language: Language;
+  closeRef: React.RefObject<HTMLButtonElement | null>;
+  onClose: () => void;
+}) {
+  const copy = UI_COPY[language];
+
   return (
     <motion.aside
       key={place.id}
@@ -514,30 +536,30 @@ function PlaceDetail({ place, closeRef, onClose }: { place: Place; closeRef: Rea
     >
       <div className="place-detail__topline">
         <p>{place.landmark} · {place.eyebrow}</p>
-        <button ref={closeRef} type="button" onClick={onClose} aria-label="返回湖面">
+        <button ref={closeRef} type="button" onClick={onClose} aria-label={copy.closeLabel}>
           <X aria-hidden="true" />
         </button>
       </div>
       <h2 id={`place-title-${place.id}`} className={place.id === "about" ? "place-detail__journey-heading" : undefined}>
         {place.id === "about" ? (
           <span className="journey-title">
-            <span className="journey-title__stop">西湖</span>
+            <span className="journey-title__stop">{copy.journey.westLake}</span>
             <span className="journey-title__arrow">
-              <span className="sr-only">到</span>
+              <span className="sr-only">{copy.journey.to}</span>
               <MoveDownRight aria-hidden="true" />
             </span>
-            <span className="journey-title__stop">Cayuga Lake</span>
+            <span className="journey-title__stop">{copy.journey.cayugaLake}</span>
             <span className="journey-title__arrow">
-              <span className="sr-only">再到</span>
+              <span className="sr-only">{copy.journey.thenTo}</span>
               <MoveDownRight aria-hidden="true" />
             </span>
-            <span className="journey-title__stop">Bay</span>
+            <span className="journey-title__stop">{copy.journey.bay}</span>
           </span>
         ) : place.title}
       </h2>
       {place.text ? <p className="place-detail__copy">{place.text}</p> : null}
       {place.links.length > 0 ? (
-        <nav className="place-detail__links" aria-label={`${place.title} 链接`}>
+        <nav className="place-detail__links" aria-label={copy.linksLabel(place.title)}>
           {place.links.map((link) => {
             const external = link.href.startsWith("http");
             return (
@@ -553,10 +575,20 @@ function PlaceDetail({ place, closeRef, onClose }: { place: Place; closeRef: Rea
   );
 }
 
-function LakePoemReading({ poem, reducedMotion }: { poem: WestLakePoem; reducedMotion: boolean }) {
+function LakePoemReading({
+  poem,
+  language,
+  reducedMotion,
+}: {
+  poem: WestLakePoemItem;
+  language: Language;
+  reducedMotion: boolean;
+}) {
+  const meaningsEn = WEST_LAKE_POEM_MEANINGS_EN[poem.id];
+
   return (
     <motion.aside
-      className="poem-reading"
+      className={`poem-reading ${language === "en" ? "is-bilingual" : ""}`}
       role="region"
       aria-live="polite"
       aria-labelledby={`poem-title-${poem.id}`}
@@ -566,13 +598,15 @@ function LakePoemReading({ poem, reducedMotion }: { poem: WestLakePoem; reducedM
       transition={{ duration: reducedMotion ? 0 : 0.38, ease: [0.16, 1, 0.3, 1] }}
     >
       <div className="poem-reading__topline">
-        <p>湖上诗笺 · {poem.dynasty}</p>
-        <span>{poem.author}</span>
+        <p>
+          {UI_COPY[language].poemKicker} · <span lang="zh-CN">{poem.dynasty}</span>
+        </p>
+        <span lang="zh-CN">{poem.author}</span>
       </div>
-      <h2 id={`poem-title-${poem.id}`}>{poem.title}</h2>
-      <div className="poem-reading__verses">
+      <h2 id={`poem-title-${poem.id}`} lang="zh-CN">{poem.title}</h2>
+      <div className={`poem-reading__verses ${language === "en" ? "is-bilingual" : ""}`}>
         {poem.lines.map((line, index) => (
-          <motion.p
+          <motion.div
             key={`${index}-${line}`}
             className="poem-reading__line"
             initial={{ opacity: reducedMotion ? 1 : 0, y: reducedMotion ? 0 : 6 }}
@@ -583,8 +617,11 @@ function LakePoemReading({ poem, reducedMotion }: { poem: WestLakePoem; reducedM
               ease: [0.16, 1, 0.3, 1],
             }}
           >
-            {line}
-          </motion.p>
+            <p className="poem-reading__original" lang="zh-CN">{line}</p>
+            {language === "en" ? (
+              <p className="poem-reading__meaning" lang="en">{meaningsEn[index]}</p>
+            ) : null}
+          </motion.div>
         ))}
       </div>
     </motion.aside>
@@ -593,6 +630,7 @@ function LakePoemReading({ poem, reducedMotion }: { poem: WestLakePoem; reducedM
 
 export default function App() {
   const reducedMotion = useReducedMotion() ?? false;
+  const [language, setLanguage] = useState<Language>(readStoredLanguage);
   const [entered, setEntered] = useState(false);
   const [hoveredId, setHoveredId] = useState<Place["id"] | null>(null);
   const [pendingId, setPendingId] = useState<Place["id"] | null>(null);
@@ -624,8 +662,25 @@ export default function App() {
   const poemSequenceRef = useRef(0);
   const lastPoemIdRef = useRef<string | null>(null);
 
-  const selectedPlace = useMemo(() => places.find((place) => place.id === selectedId) ?? null, [selectedId]);
+  const copy = UI_COPY[language];
+  const localizedPlaces = useMemo<LocalizedPlace[]>(
+    () => places.map((place) => ({ ...place, ...PLACE_COPY[language][place.id] })),
+    [language],
+  );
+  const selectedPlace = useMemo(
+    () => localizedPlaces.find((place) => place.id === selectedId) ?? null,
+    [localizedPlaces, selectedId],
+  );
   const activeId = hoveredId ?? pendingId ?? selectedId;
+
+  useEffect(() => {
+    document.documentElement.lang = language === "zh" ? "zh-CN" : "en";
+    try {
+      window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+    } catch {
+      // The language still changes for this visit when storage is unavailable.
+    }
+  }, [language]);
 
   const setEnterButtonRef = useCallback((node: HTMLButtonElement | null) => {
     if (!node || !restoreEnterFocusRef.current) return;
@@ -895,11 +950,40 @@ export default function App() {
       <main className={`portfolio-shell ${entered ? "is-entered" : ""}`}>
         <header className="topbar">
           <p className="topbar__name">Kaixiang Zhang</p>
-          <p className="topbar__location">HANGZHOU · WEST LAKE · 30°14′15″N · 120°08′27″E</p>
+          <div
+            className="language-switch"
+            role="group"
+            aria-label={copy.languagePicker}
+            data-language={language}
+          >
+            <span className="language-switch__indicator" aria-hidden="true" />
+            <button
+              type="button"
+              lang="zh-CN"
+              aria-label={copy.chineseOption}
+              aria-pressed={language === "zh"}
+              onClick={() => setLanguage("zh")}
+            >
+              中
+            </button>
+            <button
+              type="button"
+              lang="en"
+              aria-label={copy.englishOption}
+              aria-pressed={language === "en"}
+              onClick={() => setLanguage("en")}
+            >
+              EN
+            </button>
+          </div>
+          <p className="topbar__location">
+            <span>HANGZHOU · WEST LAKE</span>
+            <span className="topbar__coordinates"> · 30°14′15″N · 120°08′27″E</span>
+          </p>
         </header>
 
         <div className="world-layout">
-          <section className="map-column" aria-label="西湖探索地图">
+          <section className="map-column" aria-label={copy.mapLabel}>
             <figure className="map-frame" onClick={handleMapClick}>
               <img className="lake-image" src={lakeImage} alt="" onLoad={handleLakeLoad} />
 
@@ -941,8 +1025,8 @@ export default function App() {
                       reducedMotion={reducedMotion}
                     />
                   ) : null}
-                  <nav className="hotspot-layer" aria-label="西湖地标">
-                    {places.map((place, index) => (
+                  <nav className="hotspot-layer" aria-label={copy.landmarksLabel}>
+                    {localizedPlaces.map((place, index) => (
                       <PlaceHotspot
                         key={place.id}
                         place={place}
@@ -954,13 +1038,15 @@ export default function App() {
                         onHover={setHoveredId}
                         onNavigate={(nextIndex) => markerRefs.current[nextIndex]?.focus()}
                         disabled={moving}
+                        separator={copy.hotspotSeparator}
+                        visitedSuffix={copy.visitedSuffix}
                       />
                     ))}
                   </nav>
                   <motion.button
                     type="button"
                     className="map-home"
-                    aria-label="返回主页"
+                    aria-label={copy.homeLabel}
                     disabled={moving}
                     initial={{ opacity: 0, x: -6 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -972,30 +1058,38 @@ export default function App() {
                   >
                     <span className="map-home__mark" aria-hidden="true"><House /></span>
                     <span className="map-home__label">
-                      <span>归岸</span>
-                      <small>HOME</small>
+                      <span>{copy.homePrimary}</span>
+                      <small>{copy.homeSecondary}</small>
                     </span>
                   </motion.button>
                 </>
               ) : null}
-              <figcaption className="sr-only">使用原仓库西湖轮廓的互动地图。选择地标，或点击湖面移动小舟。</figcaption>
+              <figcaption className="sr-only">{copy.figcaption}</figcaption>
             </figure>
           </section>
 
-          <section className="side-stage" aria-label="个人介绍与地点详情">
+          <section className="side-stage" aria-label={copy.sideStageLabel}>
             <AnimatePresence mode="wait">
               {!entered ? <Welcome onEnter={enterLake} buttonRef={setEnterButtonRef} /> : null}
-              {entered && selectedPlace ? <PlaceDetail place={selectedPlace} closeRef={closeRef} onClose={closeDetail} /> : null}
+              {entered && selectedPlace ? (
+                <PlaceDetail
+                  place={selectedPlace}
+                  language={language}
+                  closeRef={closeRef}
+                  onClose={closeDetail}
+                />
+              ) : null}
               {entered && !selectedPlace && !pendingId && poemReading ? (
                 <LakePoemReading
                   key={`${poemReading.poem.id}-${poemReading.sequence}`}
                   poem={poemReading.poem}
+                  language={language}
                   reducedMotion={reducedMotion}
                 />
               ) : null}
               {entered && !selectedPlace && !pendingId && !poemReading && !hasExplored ? (
                 <motion.p key="hint" className="map-hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                  点湖面行舟，或选择一处地标。
+                  {copy.hint}
                 </motion.p>
               ) : null}
             </AnimatePresence>
@@ -1003,7 +1097,13 @@ export default function App() {
         </div>
 
         <p className="sr-only" aria-live="polite">
-          {moving ? "小舟正在移动" : selectedPlace ? `已抵达${selectedPlace.landmark}` : entered ? "地图已打开" : ""}
+          {moving
+            ? copy.movingStatus
+            : selectedPlace
+              ? copy.arrivedStatus(selectedPlace.landmark)
+              : entered
+                ? copy.mapOpenStatus
+                : ""}
         </p>
 
         <footer className="site-footer">
