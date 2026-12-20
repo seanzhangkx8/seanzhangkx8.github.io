@@ -1,206 +1,145 @@
 import { useEffect, useRef } from "react";
+import land from "../data/land.json";
 
-type WorldCanvasProps = {
-  awake: boolean;
-  reducedMotion: boolean;
+// Pairs of start and end columns on each half-degree latitude row.
+// Scan-converted from Natural Earth via world-atlas 2.0.2, land-110m.
+const atlas = new Uint8Array(720 * 360);
+land.forEach((row, y) => {
+  for (let i = 0; i < row.length; i += 2) atlas.fill(1, 720 * y + row[i], 720 * y + row[i + 1]);
+});
+
+export type Place = {
+  code: string;
+  latitude: number;
+  longitude: number;
+  name: string;
+  visits: number;
 };
 
-type Point = { x: number; y: number };
+type Props = {
+  places: Place[];
+  focus?: Place;
+  spinning: boolean;
+  large?: boolean;
+  onTurn?: () => void;
+  label?: string;
+};
 
-function lakePath(width: number, height: number, drift: Point) {
-  const x = (value: number) => value * width + drift.x;
-  const y = (value: number) => value * height + drift.y;
-  const path = new Path2D();
+const rad = Math.PI / 180;
+const tint = {
+  land: ["#156254", "#229259", "#56bd58", "#8ada55", "#b9ea66"],
+  sea: ["#1545a0", "#1a6fd1", "#258bf2", "#3eadff", "#75d9ff"],
+  ice: ["#8dcffc", "#b0dbff", "#d4f7ff", "#edffff", "#ffffff"],
+};
 
-  path.moveTo(x(0.55), y(0.025));
-  path.bezierCurveTo(x(0.72), y(0.01), x(0.89), y(0.08), x(0.93), y(0.23));
-  path.bezierCurveTo(x(0.965), y(0.36), x(0.85), y(0.48), x(0.875), y(0.63));
-  path.bezierCurveTo(x(0.9), y(0.78), x(0.82), y(0.95), x(0.68), y(0.965));
-  path.bezierCurveTo(x(0.56), y(0.98), x(0.53), y(0.84), x(0.43), y(0.885));
-  path.bezierCurveTo(x(0.34), y(0.925), x(0.32), y(0.79), x(0.355), y(0.685));
-  path.bezierCurveTo(x(0.385), y(0.59), x(0.255), y(0.55), x(0.285), y(0.44));
-  path.bezierCurveTo(x(0.31), y(0.34), x(0.395), y(0.3), x(0.38), y(0.215));
-  path.bezierCurveTo(x(0.365), y(0.135), x(0.44), y(0.05), x(0.55), y(0.025));
-  path.closePath();
-  return path;
+function draw(ctx: CanvasRenderingContext2D, center: number, tilt: number, places: Place[], selected?: Place) {
+  const size = ctx.canvas.width;
+  const half = size / 2;
+  const radius = half - (size > 60 ? 4 : 2);
+  const sin = Math.sin(tilt * rad);
+  const cos = Math.cos(tilt * rad);
+  ctx.clearRect(0, 0, size, size);
+  for (let py = 0; py < size; py++) {
+    const y = (half - py - .5) / radius;
+    for (let px = 0; px < size; px++) {
+      const x = (px - half + .5) / radius;
+      const z2 = 1 - x * x - y * y;
+      if (z2 < 0) {
+        if (z2 < -.115) continue;
+        ctx.fillStyle = "#102448";
+      } else {
+        // Inverse orthographic projection, looking slightly down from the north.
+        const z = Math.sqrt(z2);
+        const lat = Math.asin(y * cos + z * sin) / rad;
+        const lon = Math.atan2(x, z * cos - y * sin) / rad + center;
+        const column = Math.floor(((lon + 540) % 360) * 2);
+        const row = Math.min(359, Math.floor((90 - lat) * 2));
+        const isLand = atlas[row * 720 + column];
+        const palette = lat > 73 || lat < -67 ? tint.ice : isLand ? tint.land : tint.sea;
+        const light = z * .65 - x * .46 + y * .58;
+        const level = light < -.2 ? 0 : light < .14 ? 1 : light < .62 ? 2 : light < .87 ? 3 : 4;
+        ctx.fillStyle = z < .19 && light > 0 ? "#b0f2ff" : palette[level];
+      }
+      ctx.fillRect(px, py, 1, 1);
+    }
+  }
+
+  for (const point of places) {
+    const lat = point.latitude * rad;
+    const angle = (point.longitude - center) * rad;
+    const d = Math.cos(lat) * Math.cos(angle);
+    if (Math.sin(lat) * sin + d * cos <= 0) continue;
+    const x = Math.round(half + radius * Math.cos(lat) * Math.sin(angle));
+    const y = Math.round(half - radius * (Math.sin(lat) * cos - d * sin));
+    const r = size <= 60 ? 2 : selected === point ? 4 : 3;
+    for (let i = r + 1; i >= r - 1; i--) {
+      ctx.beginPath();
+      ctx.fillStyle = i > r ? "#102448" : i === r ? "#fff" : "#ff472e";
+      ctx.arc(x, y, i, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
 }
 
-function ridgePath(width: number, height: number, offset: number) {
-  const path = new Path2D();
-  path.moveTo(0, height * (0.2 + offset));
-  path.lineTo(width * 0.1, height * (0.11 + offset));
-  path.lineTo(width * 0.19, height * (0.18 + offset));
-  path.lineTo(width * 0.28, height * (0.07 + offset));
-  path.lineTo(width * 0.39, height * (0.15 + offset));
-  path.lineTo(width * 0.49, height * (0.045 + offset));
-  path.lineTo(width * 0.61, height * (0.14 + offset));
-  path.lineTo(width * 0.72, height * (0.08 + offset));
-  path.lineTo(width * 0.84, height * (0.17 + offset));
-  path.lineTo(width, height * (0.09 + offset));
-  path.lineTo(width, 0);
-  path.lineTo(0, 0);
-  path.closePath();
-  return path;
-}
-
-function noise(index: number) {
-  const value = Math.sin(index * 91.318 + 17.71) * 43758.5453;
-  return value - Math.floor(value);
-}
-
-export default function WorldCanvas({ awake, reducedMotion }: WorldCanvasProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+export default function WorldCanvas({ places, focus, spinning, large, onTurn, label }: Props) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const center = useRef(focus?.longitude ?? places[0]?.longitude ?? 102);
+  const drag = useRef<number | null>(null);
+  const size = large ? 124 : 44;
+  const tilt = useRef(19);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    const host = canvas?.parentElement;
-    if (!canvas || !host) return;
+    if (focus) {
+      center.current = focus.longitude;
+      tilt.current = Math.max(-55, Math.min(62, focus.latitude));
+    } else if (!large && places[0]) {
+      center.current = places[0].longitude;
+    }
+  }, [focus, large, places]);
 
-    const context = canvas.getContext("2d");
-    if (!context) return;
+  useEffect(() => {
+    const ctx = ref.current?.getContext("2d");
+    if (!ctx) return;
+    function paint() {
+      if (ctx && !document.hidden) draw(ctx, center.current, tilt.current, places, focus);
+    }
+    paint();
+    if (!spinning) return;
+    const id = window.setInterval(() => {
+      if (document.hidden || drag.current !== null) return;
+      center.current = (center.current + .65) % 360;
+      paint();
+    }, 90);
+    return () => window.clearInterval(id);
+  }, [focus, places, spinning]);
 
-    let width = 1;
-    let height = 1;
-    let frame = 0;
-    let elapsed = 0;
-    const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  function turn(distance: number) {
+    const ctx = ref.current?.getContext("2d");
+    if (!ctx) return;
+    onTurn?.();
+    center.current = (center.current + distance + 360) % 360;
+    draw(ctx, center.current, tilt.current, places, focus);
+  }
 
-    const resize = () => {
-      const rect = host.getBoundingClientRect();
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      width = Math.max(1, rect.width);
-      height = Math.max(1, rect.height);
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    };
-
-    const onPointerMove = (event: PointerEvent) => {
-      pointer.tx = event.clientX / Math.max(window.innerWidth, 1) - 0.5;
-      pointer.ty = event.clientY / Math.max(window.innerHeight, 1) - 0.5;
-    };
-
-    const draw = (time: number) => {
-      elapsed = time;
-      pointer.x += (pointer.tx - pointer.x) * 0.035;
-      pointer.y += (pointer.ty - pointer.y) * 0.035;
-      const motion = reducedMotion ? 0 : 1;
-      const drift = {
-        x: pointer.x * 10 * motion,
-        y: pointer.y * 7 * motion,
-      };
-
-      context.clearRect(0, 0, width, height);
-
-      const ground = context.createLinearGradient(0, 0, width, height);
-      ground.addColorStop(0, "#e4e2d2");
-      ground.addColorStop(0.52, "#c9d1b7");
-      ground.addColorStop(1, "#aebc98");
-      context.fillStyle = ground;
-      context.fillRect(0, 0, width, height);
-
-      context.fillStyle = "#899b73";
-      context.fill(ridgePath(width, height, 0));
-      context.fillStyle = "rgba(104, 126, 86, .65)";
-      context.fill(ridgePath(width, height, 0.055));
-
-      for (let index = 0; index < 90; index += 1) {
-        const px = noise(index) * width;
-        const py = (0.18 + noise(index + 100) * 0.78) * height;
-        const size = 1 + noise(index + 200) * 2.2;
-        context.fillStyle = `rgba(50, 76, 56, ${0.08 + noise(index + 300) * 0.12})`;
-        context.beginPath();
-        context.arc(px, py, size, 0, Math.PI * 2);
-        context.fill();
-      }
-
-      const lake = lakePath(width, height, drift);
-      const water = context.createLinearGradient(width * 0.36, 0, width * 0.92, height);
-      water.addColorStop(0, "#b8d8cf");
-      water.addColorStop(0.48, "#8ebeb4");
-      water.addColorStop(1, "#6c9f98");
-      context.fillStyle = water;
-      context.fill(lake);
-
-      context.save();
-      context.clip(lake);
-      context.lineWidth = 1;
-      for (let index = 0; index < 24; index += 1) {
-        const y = height * (0.09 + index * 0.037);
-        const wave = Math.sin(elapsed * 0.00018 + index * 0.7) * 5 * motion;
-        context.strokeStyle = `rgba(239, 243, 225, ${0.08 + (index % 3) * 0.035})`;
-        context.beginPath();
-        context.moveTo(width * 0.24, y + wave);
-        context.bezierCurveTo(width * 0.48, y - 8, width * 0.69, y + 9, width, y - 2);
-        context.stroke();
-      }
-
-      context.strokeStyle = "rgba(221, 208, 156, .74)";
-      context.lineWidth = Math.max(3, width * 0.0026);
-      context.beginPath();
-      context.moveTo(width * 0.54 + drift.x, height * 0.2 + drift.y);
-      context.bezierCurveTo(width * 0.52, height * 0.38, width * 0.56, height * 0.59, width * 0.6, height * 0.82);
-      context.stroke();
-      context.restore();
-
-      context.strokeStyle = "rgba(43, 68, 55, .5)";
-      context.lineWidth = 2;
-      context.stroke(lake);
-      context.strokeStyle = "rgba(241, 233, 198, .62)";
-      context.lineWidth = 7;
-      context.stroke(lake);
-      context.strokeStyle = "rgba(43, 68, 55, .52)";
-      context.lineWidth = 1.2;
-      context.stroke(lake);
-
-      const islands = [
-        [0.59, 0.53, 0.028],
-        [0.71, 0.6, 0.019],
-        [0.48, 0.62, 0.014],
-      ] as const;
-      islands.forEach(([x, y, radius], index) => {
-        context.fillStyle = index === 0 ? "#7e956d" : "#93a77e";
-        context.beginPath();
-        context.ellipse(x * width + drift.x, y * height + drift.y, radius * width, radius * height * 0.6, -0.2, 0, Math.PI * 2);
-        context.fill();
-      });
-
-      const mistX = (0.2 + Math.sin(elapsed * 0.00008) * 0.035 * motion) * width;
-      const mist = context.createRadialGradient(mistX, height * 0.67, 0, mistX, height * 0.67, width * 0.32);
-      mist.addColorStop(0, awake ? "rgba(241, 240, 229, .32)" : "rgba(241, 240, 229, .62)");
-      mist.addColorStop(1, "rgba(241, 240, 229, 0)");
-      context.fillStyle = mist;
-      context.fillRect(0, 0, width, height);
-
-      const vignette = context.createRadialGradient(width * 0.58, height * 0.5, width * 0.12, width * 0.58, height * 0.5, width * 0.82);
-      vignette.addColorStop(0, "rgba(16, 37, 30, 0)");
-      vignette.addColorStop(1, "rgba(16, 37, 30, .2)");
-      context.fillStyle = vignette;
-      context.fillRect(0, 0, width, height);
-    };
-
-    const animate = (time: number) => {
-      draw(time);
-      if (!reducedMotion) frame = window.requestAnimationFrame(animate);
-    };
-
-    const observer = new ResizeObserver(() => {
-      resize();
-      draw(elapsed);
-    });
-    observer.observe(host);
-    if (!reducedMotion) window.addEventListener("pointermove", onPointerMove, { passive: true });
-    resize();
-    animate(0);
-
-    return () => {
-      observer.disconnect();
-      if (!reducedMotion) window.removeEventListener("pointermove", onPointerMove);
-      window.cancelAnimationFrame(frame);
-    };
-  }, [awake, reducedMotion]);
-
-  return <canvas ref={canvasRef} className="absolute inset-0 size-full" aria-hidden="true" />;
+  return (
+    <canvas ref={ref} width={size} height={size} aria-hidden={!large} aria-label={label}
+      tabIndex={large ? 0 : undefined}
+      onPointerDown={large ? event => {
+        event.currentTarget.setPointerCapture(event.pointerId);
+        drag.current = event.clientX;
+      } : undefined}
+      onPointerMove={event => {
+        if (drag.current === null) return;
+        turn((drag.current - event.clientX) * 140 / event.currentTarget.clientWidth);
+        drag.current = event.clientX;
+      }}
+      onLostPointerCapture={() => { drag.current = null; }}
+      onKeyDown={event => {
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          turn(event.key === "ArrowRight" ? 15 : -15);
+        }
+      }}
+    />
+  );
 }

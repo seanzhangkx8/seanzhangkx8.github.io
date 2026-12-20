@@ -1,19 +1,19 @@
 {
-  "name": "Kaixiang",
-  "short_name": "Kaixiang",
+  "name": "Sean Zhang",
+  "short_name": "Sean Zhang",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#c9d1b7",
-  "theme_color": "#c9d1b7",
+  "background_color": "#75c7fb",
+  "theme_color": "#75c7fb",
   "icons": [
     {
-      "src": "/kaixiang-west-lake-icon-192.png",
+      "src": "/lake/avatar-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/kaixiang-west-lake-icon.png",
+      "src": "/lake/avatar-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }

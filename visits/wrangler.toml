@@ -1,0 +1,15 @@
+name = "west-lake-visits"
+main = "worker.js"
+compatibility_date = "2026-03-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://www.seanzhangkx.com,https://seanzhangkx.com,https://seanzhangkx8.github.io"
+
+[[durable_objects.bindings]]
+name = "VISITS"
+class_name = "VisitLog"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["VisitLog"]
