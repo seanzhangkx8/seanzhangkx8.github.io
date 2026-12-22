@@ -42,7 +42,7 @@ const projects = [
   {
     title: "康奈尔大学助教", enTitle: "Teaching at Cornell", icon: GraduationCap,
     zh: "人工智能、机器学习、计算机系统、面向对象设计与数据结构等等",
-    en: "Artificial Intelligence, Machine Learning, Computer Systems, Object-Oriented Design and Data Structures, Language and Information, and Conversation Research",
+    en: "AI, ML, Systems, OOD, Data Structures & more",
   },
 ];
 
